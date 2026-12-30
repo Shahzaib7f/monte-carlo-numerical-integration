@@ -1,0 +1,65 @@
+{
+  "project_name": "Enterprise Analytics Platform Rollout",
+  "currency": "USD",
+  "time_unit": "days",
+  "baseline_budget": 165000,
+  "baseline_deadline": 115,
+  "tasks": [
+    {
+      "name": "Requirements & Architecture",
+      "distribution": "pert",
+      "cost": [14000, 18000, 25000],
+      "duration": [10, 14, 21],
+      "path": "sequential"
+    },
+    {
+      "name": "Data Pipeline Engineering",
+      "distribution": "pert",
+      "cost": [28000, 36000, 54000],
+      "duration": [22, 30, 46],
+      "path": "parallel_a"
+    },
+    {
+      "name": "Backend API & Modeling",
+      "distribution": "pert",
+      "cost": [30000, 40000, 58000],
+      "duration": [25, 34, 52],
+      "path": "parallel_b"
+    },
+    {
+      "name": "Frontend Dashboard & UX",
+      "distribution": "triangular",
+      "cost": [18000, 24000, 35000],
+      "duration": [16, 22, 33],
+      "path": "parallel_a"
+    },
+    {
+      "name": "Security Audit & QA Testing",
+      "distribution": "pert",
+      "cost": [15000, 21000, 34000],
+      "duration": [12, 18, 30],
+      "path": "sequential"
+    },
+    {
+      "name": "Deployment & Staff Training",
+      "distribution": "triangular",
+      "cost": [8000, 12000, 19000],
+      "duration": [6, 10, 17],
+      "path": "sequential"
+    }
+  ],
+  "risk_events": [
+    {
+      "name": "Legacy Data Migration Delay",
+      "probability": 0.30,
+      "cost_impact": [6000, 12000, 22000],
+      "duration_impact": [4, 9, 16]
+    },
+    {
+      "name": "Third-Party API Scope Change",
+      "probability": 0.20,
+      "cost_impact": [5000, 10000, 18000],
+      "duration_impact": [3, 7, 14]
+    }
+  ]
+}

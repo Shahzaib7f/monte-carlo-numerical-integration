@@ -1,0 +1,76 @@
+function report = verify_integration_error(x, y, exactValue, tol, label)
+%VERIFY_INTEGRATION_ERROR Automated error-margin verification comparing
+%Trapezoidal and Simpson's 1/3 Rules against an analytical integral value.
+%
+%   report = VERIFY_INTEGRATION_ERROR(x, y, exactValue) verifies both rules
+%   with a default relative error tolerance of 1e-4 (0.01%).
+%
+%   report = VERIFY_INTEGRATION_ERROR(x, y, exactValue, tol, label) uses
+%   the specified error tolerance and dataset label.
+%
+%   When abs(exactValue) > 1e-12, pass/fail is evaluated against relative
+%   error; when exactValue is near zero, absolute error is checked directly.
+%
+%   Outputs:
+%       report - Struct containing exact value, approximations, absolute and
+%                relative errors, pass/fail flags, and Simpson/Trapezoidal
+%                accuracy improvement factor.
+
+    if nargin < 4 || isempty(tol)
+        tol = 1e-4;
+    end
+    if nargin < 5 || isempty(label)
+        label = 'Discrete Dataset';
+    end
+
+    [I_trap, trap_info] = trapezoidal_rule(x, y);
+    [I_simp, simp_info] = simpsons_one_third(x, y, true);
+
+    err_trap_abs = abs(exactValue - I_trap);
+    err_simp_abs = abs(exactValue - I_simp);
+
+    if abs(exactValue) > 1e-12
+        err_trap_rel = err_trap_abs / abs(exactValue);
+        err_simp_rel = err_simp_abs / abs(exactValue);
+        trap_pass = err_trap_rel <= tol;
+        simp_pass = err_simp_rel <= tol;
+        metric_used = 'relative';
+    else
+        err_trap_rel = NaN;
+        err_simp_rel = NaN;
+        trap_pass = err_trap_abs <= tol;
+        simp_pass = err_simp_abs <= tol;
+        metric_used = 'absolute';
+    end
+
+    if err_simp_abs > 0
+        improvement_factor = err_trap_abs / err_simp_abs;
+    else
+        improvement_factor = Inf;
+    end
+
+    report = struct( ...
+        'label', label, ...
+        'num_intervals', trap_info.num_intervals, ...
+        'exact', exactValue, ...
+        'tolerance', tol, ...
+        'metric', metric_used, ...
+        'trapezoidal', struct( ...
+            'approx', I_trap, ...
+            'abs_error', err_trap_abs, ...
+            'rel_error', err_trap_rel, ...
+            'rel_error_pct', err_trap_rel * 100, ...
+            'passed', trap_pass, ...
+            'info', trap_info ...
+        ), ...
+        'simpson', struct( ...
+            'approx', I_simp, ...
+            'abs_error', err_simp_abs, ...
+            'rel_error', err_simp_rel, ...
+            'rel_error_pct', err_simp_rel * 100, ...
+            'passed', simp_pass, ...
+            'info', simp_info ...
+        ), ...
+        'simpson_improvement_factor', improvement_factor ...
+    );
+end
